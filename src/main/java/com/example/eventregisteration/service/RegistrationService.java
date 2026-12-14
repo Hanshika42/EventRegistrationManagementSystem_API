@@ -13,20 +13,16 @@ import com.example.eventregisteration.repository.RegistrationRepository;
 import com.example.eventregisteration.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
 @Service
 public class RegistrationService {
-
     private final RegistrationRepository registrationRepository;
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
 
-    public RegistrationService(
-            RegistrationRepository registrationRepository,
-            EventRepository eventRepository,
-            UserRepository userRepository) {
+    public RegistrationService(RegistrationRepository registrationRepository, EventRepository eventRepository,
+                               UserRepository userRepository) {
         this.registrationRepository = registrationRepository;
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
@@ -36,17 +32,15 @@ public class RegistrationService {
     public RegistrationResponse registerForEvent(Long eventId, String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-
+        // Pessimistic lock serializes registrations for this event.
         Event event = eventRepository.findByIdForUpdate(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + eventId));
 
-        if (registrationRepository.existsByEventIdAndUserIdAndStatus(
-                eventId, user.getId(), RegistrationStatus.CONFIRMED)) {
+        if (registrationRepository.existsByEventIdAndUserId(eventId, user.getId())) {
             throw new DuplicateRegistrationException("You are already registered for this event");
         }
-
-        long confirmedCount = registrationRepository.countByEventIdAndStatus(eventId, RegistrationStatus.CONFIRMED);
-        if (confirmedCount >= event.getMaxCapacity()) {
+        long confirmed = registrationRepository.countByEventIdAndStatus(eventId, RegistrationStatus.CONFIRMED);
+        if (confirmed >= event.getMaxCapacity()) {
             throw new CapacityFullException("Event registration is closed: maximum capacity reached");
         }
 
@@ -54,9 +48,7 @@ public class RegistrationService {
         registration.setEvent(event);
         registration.setUser(user);
         registration.setStatus(RegistrationStatus.CONFIRMED);
-
-        Registration saved = registrationRepository.save(registration);
-        return toResponse(saved);
+        return toResponse(registrationRepository.save(registration));
     }
 
     @Transactional(readOnly = true)
@@ -64,17 +56,12 @@ public class RegistrationService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return registrationRepository.findByUserIdOrderByRegisteredAtDesc(user.getId())
-                .stream()
-                .map(this::toResponse)
-                .toList();
+                .stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
     public List<RegistrationResponse> getAllRegistrations() {
-        return registrationRepository.findAllByOrderByRegisteredAtDesc()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return registrationRepository.findAllByOrderByRegisteredAtDesc().stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -83,21 +70,12 @@ public class RegistrationService {
             throw new ResourceNotFoundException("Event not found with id: " + eventId);
         }
         return registrationRepository.findByEventIdOrderByRegisteredAtDesc(eventId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+                .stream().map(this::toResponse).toList();
     }
 
     private RegistrationResponse toResponse(Registration reg) {
-        return new RegistrationResponse(
-                reg.getId(),
-                reg.getEvent().getId(),
-                reg.getEvent().getTitle(),
-                reg.getUser().getId(),
-                reg.getUser().getName(),
-                reg.getUser().getEmail(),
-                reg.getStatus(),
-                reg.getRegisteredAt()
-        );
+        return new RegistrationResponse(reg.getId(), reg.getEvent().getId(), reg.getEvent().getTitle(),
+                reg.getUser().getId(), reg.getUser().getName(), reg.getUser().getEmail(),
+                reg.getStatus(), reg.getRegisteredAt());
     }
 }

@@ -7,7 +7,8 @@ import java.util.List;
 
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
     long countByEventIdAndStatus(Long eventId, RegistrationStatus status);
-    boolean existsByEventIdAndUserIdAndStatus(Long eventId, Long userId, RegistrationStatus status);
+    long countByEventId(Long eventId);
+    boolean existsByEventIdAndUserId(Long eventId, Long userId);
     List<Registration> findByUserIdOrderByRegisteredAtDesc(Long userId);
     List<Registration> findByEventIdOrderByRegisteredAtDesc(Long eventId);
     List<Registration> findAllByOrderByRegisteredAtDesc();

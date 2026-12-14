@@ -8,57 +8,57 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import java.time.Instant;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
     }
-
     @ExceptionHandler(CapacityFullException.class)
     public ResponseEntity<ApiError> handleCapacityFull(CapacityFullException ex) {
         return build(HttpStatus.CONFLICT, "Event Full", ex.getMessage());
     }
-
-    @ExceptionHandler({DuplicateRegistrationException.class, DataIntegrityViolationException.class})
-    public ResponseEntity<ApiError> handleConflict(Exception ex) {
-        return build(HttpStatus.CONFLICT, "Conflict", "Duplicate registration or constraint violation");
+    @ExceptionHandler(EventHasRegistrationsException.class)
+    public ResponseEntity<ApiError> handleEventHasRegistrations(EventHasRegistrationsException ex) {
+        return build(HttpStatus.CONFLICT, "Event Has Registrations", ex.getMessage());
     }
-
+    @ExceptionHandler(DuplicateRegistrationException.class)
+    public ResponseEntity<ApiError> handleDuplicate(DuplicateRegistrationException ex) {
+        return build(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+    }
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex) {
+        return build(HttpStatus.CONFLICT, "Conflict", "The request conflicts with existing data");
+    }
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleBadRequest(IllegalArgumentException ex) {
         return build(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage());
     }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
-        String msg = ex.getBindingResult().getFieldErrors().stream()
-                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
-                .collect(Collectors.joining("; "));
-        return build(HttpStatus.BAD_REQUEST, "Validation Failed", msg);
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .distinct().collect(Collectors.joining("; "));
+        return build(HttpStatus.BAD_REQUEST, "Validation Failed", message);
     }
-
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ApiError> handleAuth(AuthenticationException ex) {
+    public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex) {
         return build(HttpStatus.UNAUTHORIZED, "Unauthorized", "Invalid email or password");
     }
-
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex) {
         return build(HttpStatus.FORBIDDEN, "Forbidden", "You do not have permission for this action");
     }
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneral(Exception ex) {
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error", ex.getMessage());
+        // Do not expose exception messages, SQL, or implementation details to clients.
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error", "An unexpected error occurred");
     }
-
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message) {
-        return ResponseEntity.status(status).body(new ApiError(status.value(), error, message, Instant.now()));
+        return ResponseEntity.status(status)
+                .body(new ApiError(status.value(), error, message, Instant.now()));
     }
 }
