@@ -1,4 +1,4 @@
-# Event Registration Management System — FSD-07
+# Event Registration Management System
 
 Spring Boot REST API for event creation and registration, using JWT authentication, role-based access control, and PostgreSQL persistence.
 
@@ -94,7 +94,3 @@ The API listens on `http://localhost:8080` by default. Health check: `http://loc
 6. Test signup, login, event creation, registration, and capacity enforcement against the deployed database.
 
 Do not commit database credentials or JWT secrets. Use Render's internal database connection details when the web service and database are in the same Render region.
-
-## Deployment URLs
-- Backend: add the deployed Render URL here.
-- Frontend: add the deployed frontend URL here.
