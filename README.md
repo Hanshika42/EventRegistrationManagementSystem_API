@@ -1,96 +1,126 @@
 # Event Registration Management System
 
-Spring Boot REST API for event creation and registration, using JWT authentication, role-based access control, and PostgreSQL persistence.
+A Spring Boot REST API for managing events and user registrations with JWT authentication, role-based access control, and PostgreSQL database integration.
 
-## Technology stack
-- Java 21, Spring Boot 3.5, Spring Web, Spring Security
-- Spring Data JPA, Bean Validation, Spring Boot Actuator
-- PostgreSQL, Maven, JJWT
-- Docker (Render deployment)
+## Live Deployment
 
-## Roles and permissions
+- **Backend API:** https://eventregistrationmanagementsystem-api.onrender.com/
+- **Health Check:** https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
+
+## Technology Stack
+
+- Java 17
+- Spring Boot 3.5
+- Spring Security and JWT
+- Spring Data JPA
+- PostgreSQL
+- Maven
+- Docker
+- Render
+
+## Features
+
+- User signup and login with JWT authentication.
+- Role-based access for USER and ORGANIZER.
+- Event creation, updating, deletion, and viewing.
+- Event registration and registration status tracking.
+- Duplicate registration prevention.
+- Event capacity management.
+- Organizer ownership verification.
+- PostgreSQL data persistence.
+- Secure password hashing using BCrypt.
+
+## User Roles
+
 | Role | Permissions |
 |---|---|
-| USER | Sign up, log in, view events, register for an event, view own registration status |
-| ORGANIZER | Log in, create/update/delete own events, view registrations |
+| USER | Signup, login, view events, register for events, view own registrations. |
+| ORGANIZER | Create, update, delete own events, and view registrations. |
 
-Public signup always creates a `USER`. Organizer accounts must be provisioned by a trusted administrator directly in the database or through a separately secured administrative process. Never expose organizer role assignment in public signup.
+Public signup creates USER accounts only. Organizer accounts require trusted administrative provisioning.
 
-## API endpoints
-All endpoints except signup, login, and the health check require a valid `Authorization: Bearer <JWT>` token.
+## API Endpoints
 
-| Method | Endpoint | Permission | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/signup` | Public | Create USER account |
-| POST | `/api/auth/login` | Public | Authenticate and receive JWT |
-| GET | `/api/events` | Authenticated | List events and current capacity |
-| GET | `/api/events/{id}` | Authenticated | Get event details |
-| POST | `/api/events` | ORGANIZER | Create event |
-| PUT | `/api/events/{id}` | ORGANIZER (owner) | Update own event |
-| DELETE | `/api/events/{id}` | ORGANIZER (owner) | Delete own event if no registrations exist |
-| POST | `/api/registrations` | USER | Register using `{ "eventId": 1 }` |
-| GET | `/api/registrations/my` | USER | View own registrations/status |
-| GET | `/api/registrations/all` | ORGANIZER | View all registrations |
-| GET | `/api/registrations/event/{eventId}` | ORGANIZER | View registrations for an event |
-| GET | `/actuator/health` | Public | Render health check |
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/signup` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/events` | Authenticated |
+| GET | `/api/events/{id}` | Authenticated |
+| POST | `/api/events` | ORGANIZER |
+| PUT | `/api/events/{id}` | ORGANIZER |
+| DELETE | `/api/events/{id}` | ORGANIZER |
+| POST | `/api/registrations` | USER |
+| GET | `/api/registrations/my` | USER |
+| GET | `/api/registrations/all` | ORGANIZER |
+| GET | `/api/registrations/event/{eventId}` | ORGANIZER |
+| GET | `/actuator/health` | Public |
 
-## Database schema
-- `users`: id, name, email (unique), password hash, role, created timestamp.
-- `events`: id, title, description, location, event date, maximum capacity, organizer foreign key, created timestamp.
-- `registrations`: id, event foreign key, user foreign key, status, registration timestamp. A unique constraint prevents a user registering for the same event more than once.
+Protected endpoints require a valid JWT token:
 
-Relationships: one organizer can own many events; one event can have many registrations; one user can have many registrations.
+`Authorization: Bearer <JWT_TOKEN>`
 
-## Business rules
-- Event and registration records are persisted in PostgreSQL.
-- A user can register only once for an event.
-- Registration is rejected when confirmed registrations reach event capacity.
-- Registration obtains a pessimistic database lock on the event row before checking capacity, preventing concurrent requests from exceeding capacity.
-- An organizer can update or delete only events they own.
-- An event with registrations cannot be deleted.
+## Database
 
-## Local setup
-Requirements: JDK 21, PostgreSQL, Git.
+The application uses PostgreSQL with three main entities:
 
-Create a PostgreSQL database and set the following environment variables before running:
+- **Users:** Account details, email, encrypted password hash, and role.
+- **Events:** Event details, capacity, date, location, and organizer.
+- **Registrations:** User registrations, event references, status, and timestamp.
 
-```text
+A unique constraint prevents duplicate registrations. Pessimistic locking helps prevent registrations from exceeding event capacity.
+
+## Local Setup
+
+**Prerequisites:** JDK 17, PostgreSQL, Maven, and Git.
+
+Configure these environment variables:
+
+```env
 DB_URL=jdbc:postgresql://localhost:5432/event_registration
-DB_USERNAME=your_database_user
+DB_USERNAME=your_database_username
 DB_PASSWORD=your_database_password
-JWT_SECRET=replace_with_a_random_secret_at_least_32_bytes_long
+JWT_SECRET=your_secure_random_secret
 JWT_EXPIRATION_MS=86400000
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
 ```
 
-Run on Windows:
+Run the application on Windows:
 
 ```powershell
-.\mvnw.cmd clean test
+.\mvnw.cmd clean package
 .\mvnw.cmd spring-boot:run
 ```
 
-Run on macOS/Linux:
+Local API: `http://localhost:8080`
 
-```bash
-./mvnw clean test
-./mvnw spring-boot:run
-```
+## Deployment
 
-The API listens on `http://localhost:8080` by default. Health check: `http://localhost:8080/actuator/health`.
+The backend is deployed on Render using Docker and connected to a managed PostgreSQL database.
 
-## Render deployment (Docker web service)
-1. Create a PostgreSQL database on Render.
-2. Create a Web Service from the GitHub repository and select Docker as the runtime.
-3. Set the Docker build context/root directory to the folder containing this `Dockerfile` and `pom.xml` (the inner `eventregisteration` project directory in the supplied ZIP layout).
-4. Add environment variables to the Render web service:
-   - `DB_URL`: JDBC URL using the Render PostgreSQL internal hostname, e.g. `jdbc:postgresql://HOST:5432/DATABASE`.
-   - `DB_USERNAME`: Render database username.
-   - `DB_PASSWORD`: Render database password.
-   - `JWT_SECRET`: securely generated random value of at least 32 bytes.
-   - `JWT_EXPIRATION_MS`: `86400000` (or chosen expiry in milliseconds).
-   - `CORS_ALLOWED_ORIGINS`: deployed frontend origin(s), comma-separated, with no trailing slash.
-5. Deploy and verify `/actuator/health` returns `{"status":"UP"}`.
-6. Test signup, login, event creation, registration, and capacity enforcement against the deployed database.
+Required Render environment variables:
 
-Do not commit database credentials or JWT secrets. Use Render's internal database connection details when the web service and database are in the same Render region.
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `JWT_SECRET`
+- `JWT_EXPIRATION_MS`
+- `CORS_ALLOWED_ORIGINS`
+
+Database credentials and JWT secrets are configured through Render environment variables and must never be committed to GitHub.
+
+## Security
+
+- BCrypt password hashing.
+- JWT-based stateless authentication.
+- Role-based endpoint authorization.
+- Organizer ownership validation.
+- Environment-based secret management.
+- CORS origin restrictions.
+
+---
+
+**Project:** Event Registration Management System  
+**Backend:** Spring Boot REST API  
+**Database:** PostgreSQL  
+**Deployment:** Render
