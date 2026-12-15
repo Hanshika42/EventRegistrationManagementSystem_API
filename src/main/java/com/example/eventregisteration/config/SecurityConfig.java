@@ -57,6 +57,14 @@ public class SecurityConfig {
                 // Public endpoints
                 .requestMatchers("/", "/api/auth/**").permitAll()
 
+                // Swagger endpoints
+                .requestMatchers(
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**"
+                ).permitAll()
+
+                // Health endpoints
                 .requestMatchers(
                     HttpMethod.GET,
                     "/actuator/health",
@@ -96,7 +104,7 @@ public class SecurityConfig {
                     "/api/registrations/my"
                 ).hasRole("USER")
 
-                // All remaining endpoints require authentication
+                // Remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
 
@@ -108,13 +116,11 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Password Encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration config) throws Exception {
@@ -122,7 +128,6 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    // CORS Configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
