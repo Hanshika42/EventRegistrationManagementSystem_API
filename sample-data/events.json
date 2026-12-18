@@ -1,0 +1,14 @@
+﻿[
+  {
+    "_id": {"$numberLong": "1001"},
+    "title": "Full Stack Development Bootcamp",
+    "description": "A hands-on workshop covering REST APIs, React, Spring Boot and deployment fundamentals.",
+    "location": "Chennai, Tamil Nadu",
+    "eventDate": {"$date": "2027-01-20T09:30:00.000Z"},
+    "maxCapacity": 100,
+    "organizerId": {"$numberLong": "2"},
+    "confirmedCount": 1,
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.Event"
+  }
+]

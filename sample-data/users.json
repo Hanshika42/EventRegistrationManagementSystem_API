@@ -1,0 +1,92 @@
+﻿[
+  {
+    "_id": {"$numberLong": "1"},
+    "name": "Aarav Mehta",
+    "email": "aarav.mehta@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "2"},
+    "name": "Mia Sharma",
+    "email": "mia.sharma@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "ORGANIZER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "3"},
+    "name": "Ishita Rao",
+    "email": "ishita.rao@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "4"},
+    "name": "Kabir Nair",
+    "email": "kabir.nair@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "5"},
+    "name": "Ananya Iyer",
+    "email": "ananya.iyer@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "6"},
+    "name": "Rohan Das",
+    "email": "rohan.das@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "7"},
+    "name": "Diya Menon",
+    "email": "diya.menon@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "8"},
+    "name": "Arjun Kapoor",
+    "email": "arjun.kapoor@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "9"},
+    "name": "Meera Shah",
+    "email": "meera.shah@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  },
+  {
+    "_id": {"$numberLong": "10"},
+    "name": "Neil Thomas",
+    "email": "neil.thomas@example.test",
+    "passwordHash": "REPLACE_WITH_BCRYPT_HASH",
+    "role": "USER",
+    "createdAt": {"$date": "2026-12-18T06:00:00.000Z"},
+    "_class": "com.example.eventregisteration.entity.User"
+  }
+]

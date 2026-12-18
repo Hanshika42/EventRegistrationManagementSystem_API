@@ -2,11 +2,13 @@
 
 ## 1. Collections List
 
-The application uses three MongoDB collections:
+The application uses three MongoDB collections.
 
-- `users`
-- `events`
-- `registrations`
+| Collection | Sample Data File Path | Purpose |
+|---|---|---|
+| `users` | `sample-data/users.json` | Stores account information for USER and ORGANIZER roles. |
+| `events` | `sample-data/events.json` | Stores event details, organizer references, event capacity, and registration counts. |
+| `registrations` | `sample-data/registrations.json` | Stores user registrations for events, including registration status and timestamps. |
 
 ## 2. Purpose of Collections
 
@@ -57,7 +59,7 @@ erDiagram
     EVENTS ||--o{ REGISTRATIONS : receives
 ```
 
-*Note: PK identifies each document. FK identifies a field that references another collection's PK. The diagram uses logical relationship notation; MongoDB does not automatically enforce these references.*
+*Note: PK identifies each document. FK identifies a field that references another collection's PK. These are logical references; MongoDB does not automatically enforce relational foreign-key constraints. Confirm the field types against the actual Java model classes before treating this diagram as a schema specification.*
 
 ## 4. Collection Relationships
 
@@ -109,9 +111,19 @@ erDiagram
 
 ## 6. Database Design Notes
 
-- MongoDB is used as the database, with collections storing individual documents.
+- MongoDB stores records as documents grouped into collections.
 - Each collection has its own `_id` as its primary identifier.
 - `organizerId`, `userId`, and `eventId` are references to documents in related collections.
-- The application manages these references through its backend logic.
+- The application manages these references through backend logic.
 - Registration capacity is validated before a registration is accepted.
 - Role-based access control distinguishes USER and ORGANIZER operations.
+
+## 7. Sample Data Files
+
+Sample JSON files are maintained in the `sample-data/` directory:
+
+- `sample-data/users.json`
+- `sample-data/events.json`
+- `sample-data/registrations.json`
+
+These files are intended for development, testing, and demonstration. Ensure referenced user and event IDs exist before importing registration documents. Do not include real passwords, password hashes, JWTs, or database credentials in public sample files.

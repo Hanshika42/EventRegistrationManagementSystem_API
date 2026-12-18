@@ -1,0 +1,6 @@
+﻿[
+  {"_id":{"$numberLong":"1"},"eventId":{"$numberLong":"1001"},"userId":{"$numberLong":"1"},"status":"CONFIRMED","registeredAt":{"$date":"2026-12-18T06:45:20.256Z"},"_class":"com.example.eventregisteration.entity.Registration"},
+  {"_id":{"$numberLong":"2"},"eventId":{"$numberLong":"1001"},"userId":{"$numberLong":"3"},"status":"CONFIRMED","registeredAt":{"$date":"2026-12-18T07:00:00.000Z"},"_class":"com.example.eventregisteration.entity.Registration"},
+  {"_id":{"$numberLong":"3"},"eventId":{"$numberLong":"1001"},"userId":{"$numberLong":"4"},"status":"CONFIRMED","registeredAt":{"$date":"2026-12-18T07:15:00.000Z"},"_class":"com.example.eventregisteration.entity.Registration"},
+  {"_id":{"$numberLong":"4"},"eventId":{"$numberLong":"1001"},"userId":{"$numberLong":"5"},"status":"CONFIRMED","registeredAt":{"$date":"2026-12-18T07:30:00.000Z"},"_class":"com.example.eventregisteration.entity.Registration"}
+]
