@@ -4,11 +4,15 @@ A RESTful backend application for an Event Registration Management System, devel
 
 The backend provides APIs for authentication, event management, and event registrations, with role-based access control for USER and ORGANIZER accounts.
 
+## Live Application
+
+**Frontend:** https://event-registration-management-syste-three.vercel.app
+
 ## Live API
 
 https://eventregistrationmanagementsystem-api.onrender.com
 
-Health Check:
+**Health Check:**
 
 https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
 
@@ -66,9 +70,7 @@ Detailed API endpoint documentation, including HTTP methods, access permissions,
 ### Steps
 
 1. Clone the repository.
-
 2. Navigate to the backend project directory.
-
 3. Configure the required environment variables.
 
 Example configuration:
@@ -76,7 +78,7 @@ Example configuration:
 ```properties
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
-CORS_ALLOWED_ORIGINS=http://localhost:5173
+CORS_ALLOWED_ORIGINS=http://localhost:5173,https://event-registration-management-syste-three.vercel.app
 ```
 
 Use the actual environment variable names expected by the application. Never commit real credentials or secrets.
