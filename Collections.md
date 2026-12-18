@@ -41,7 +41,7 @@ erDiagram
         string title
         string description
         datetime eventDate
-        number capacity
+        number maxCapacity
         number confirmedCount
         number organizerId FK
     }
