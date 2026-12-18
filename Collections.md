@@ -4,11 +4,11 @@
 
 The application uses three MongoDB collections.
 
-| Collection | Sample Data File Path | Purpose |
+| Collection | Sample Data File | Purpose |
 |---|---|---|
-| `users` | `sample-data/users.json` | Stores account information for USER and ORGANIZER roles. |
-| `events` | `sample-data/events.json` | Stores event details, organizer references, event capacity, and registration counts. |
-| `registrations` | `sample-data/registrations.json` | Stores user registrations for events, including registration status and timestamps. |
+| `users` | [users.json](sample-data/users.json) | Stores account information for USER and ORGANIZER roles. |
+| `events` | [events.json](sample-data/events.json) | Stores event details, organizer references, event capacity, and registration counts. |
+| `registrations` | [registrations.json](sample-data/registrations.json) | Stores user registrations for events, including registration status and timestamps. |
 
 ## 2. Purpose of Collections
 
