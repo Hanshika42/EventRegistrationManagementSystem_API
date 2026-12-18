@@ -1,19 +1,14 @@
-# Event Registration Management System
+﻿# Event Registration Management System
 
-A Spring Boot REST API for managing events and user registrations with JWT authentication, role-based access control, and PostgreSQL database integration.
-
-## Live Deployment
-
-- **Backend API:** https://eventregistrationmanagementsystem-api.onrender.com/
-- **Health Check:** https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
+A Spring Boot REST API for managing events and user registrations with JWT authentication, role-based access control, and MongoDB Atlas.
 
 ## Technology Stack
 
 - Java 17
-- Spring Boot 3.5
+- Spring Boot 3.5.16
 - Spring Security and JWT
-- Spring Data JPA
-- PostgreSQL
+- Spring Data MongoDB
+- MongoDB Atlas
 - Maven
 - Docker
 - Render
@@ -27,8 +22,8 @@ A Spring Boot REST API for managing events and user registrations with JWT authe
 - Duplicate registration prevention.
 - Event capacity management.
 - Organizer ownership verification.
-- PostgreSQL data persistence.
-- Secure password hashing using BCrypt.
+- Password hashing using BCrypt.
+- MongoDB-backed persistence.
 
 ## User Roles
 
@@ -56,71 +51,128 @@ Public signup creates USER accounts only. Organizer accounts require trusted adm
 | GET | `/api/registrations/event/{eventId}` | ORGANIZER |
 | GET | `/actuator/health` | Public |
 
-Protected endpoints require a valid JWT token:
+Protected endpoints require:
 
 `Authorization: Bearer <JWT_TOKEN>`
 
+Swagger UI (when deployed):
+
+`/swagger-ui/index.html`
+
 ## Database
 
-The application uses PostgreSQL with three main entities:
+The application uses MongoDB Atlas with three collections:
 
-- **Users:** Account details, email, encrypted password hash, and role.
-- **Events:** Event details, capacity, date, location, and organizer.
-- **Registrations:** User registrations, event references, status, and timestamp.
+- **users:** User account details, email, password hash, and role.
+- **events:** Event details, capacity, date, location, and organizer reference.
+- **registrations:** User and event references, status, and registration timestamp.
 
-A unique constraint prevents duplicate registrations. Pessimistic locking helps prevent registrations from exceeding event capacity.
+Numeric IDs are generated using a sequence counter stored in MongoDB.
 
 ## Local Setup
 
-**Prerequisites:** JDK 17, PostgreSQL, Maven, and Git.
+### Prerequisites
 
-Configure these environment variables:
+- JDK 17
+- Git
+- MongoDB Atlas account
+- Maven (or the included Maven wrapper)
+
+### Environment Variables
+
+Configure the following variables in your environment:
 
 ```env
-DB_URL=jdbc:postgresql://localhost:5432/event_registration
-DB_USERNAME=your_database_username
-DB_PASSWORD=your_database_password
-JWT_SECRET=your_secure_random_secret
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database>?retryWrites=true&w=majority
+JWT_SECRET=replace_with_a_secure_secret_of_at_least_32_characters
 JWT_EXPIRATION_MS=86400000
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
 ```
 
-Run the application on Windows:
+Never commit actual credentials or secrets.
+
+### Run on Windows
+
+From the backend directory:
 
 ```powershell
-.\mvnw.cmd clean package
+.\mvnw.cmd clean test
 .\mvnw.cmd spring-boot:run
 ```
 
-Local API: `http://localhost:8080`
+API base URL:
 
-## Deployment
+`http://localhost:8080`
 
-The backend is deployed on Render using Docker and connected to a managed PostgreSQL database.
+Health check:
 
-Required Render environment variables:
+`http://localhost:8080/actuator/health`
 
-- `DB_URL`
-- `DB_USERNAME`
-- `DB_PASSWORD`
-- `JWT_SECRET`
-- `JWT_EXPIRATION_MS`
-- `CORS_ALLOWED_ORIGINS`
+## Docker
 
-Database credentials and JWT secrets are configured through Render environment variables and must never be committed to GitHub.
+The repository root contains the Dockerfile. Build from the repository root:
 
-## Security
+```bash
+docker build -t event-registration-api .
+```
 
-- BCrypt password hashing.
-- JWT-based stateless authentication.
-- Role-based endpoint authorization.
-- Organizer ownership validation.
-- Environment-based secret management.
-- CORS origin restrictions.
+Run locally:
 
----
+```bash
+docker run -p 8080:8080 \
+  -e MONGODB_URI="your_atlas_connection_string" \
+  -e JWT_SECRET="your_secure_secret" \
+  event-registration-api
+```
 
-**Project:** Event Registration Management System  
-**Backend:** Spring Boot REST API  
-**Database:** PostgreSQL  
-**Deployment:** Render
+## Render Deployment
+
+Create a new **Web Service** using the Git repository.
+
+- Runtime: Docker
+- Dockerfile Path: `./Dockerfile`
+- Docker Build Context Directory: `.`
+- Health Check Path: `/actuator/health`
+
+Configure these environment variables in Render:
+
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Strong secret, minimum 32 characters |
+| `JWT_EXPIRATION_MS` | `86400000` |
+| `CORS_ALLOWED_ORIGINS` | Deployed frontend origin(s) |
+
+Ensure your MongoDB Atlas network access allows connections from Render. For a quick initial deployment, Atlas can allow access from `0.0.0.0/0`; use appropriate network restrictions where practical.
+
+## Security Notes
+
+- Never commit MongoDB credentials or JWT secrets.
+- Use HTTPS for deployed services.
+- Configure CORS with the actual frontend origin.
+- Use a strong JWT signing secret.
+- Keep database credentials in Render environment variables.
+
+## Project Structure
+
+```text
+EventRegistrationManagementSystem_API/
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
+├── README.md
+└── backend/
+    ├── pom.xml
+    └── src/
+        ├── main/
+        │   ├── java/
+        │   └── resources/
+        └── test/
+```
+
+## Deployment Information
+
+Backend deployment: Render  
+Database: MongoDB Atlas  
+Containerization: Docker  
+Java version: 17

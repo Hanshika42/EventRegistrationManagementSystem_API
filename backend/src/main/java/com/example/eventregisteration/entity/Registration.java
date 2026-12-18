@@ -1,40 +1,34 @@
 package com.example.eventregisteration.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.Instant;
 
-@Entity
-@Table(
-    name = "registrations",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "user_id"})
+@Document(collection = "registrations")
+@CompoundIndex(
+    name = "unique_event_user_registration",
+    def = "{'eventId': 1, 'userId': 1}",
+    unique = true
 )
 public class Registration {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "event_id", nullable = false)
-    private Event event;
+    // References to documents in events and users collections.
+    private Long eventId;
+    private Long userId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private RegistrationStatus status = RegistrationStatus.CONFIRMED;
-
-    @Column(nullable = false, updatable = false)
     private Instant registeredAt = Instant.now();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public Event getEvent() { return event; }
-    public void setEvent(Event event) { this.event = event; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public Long getEventId() { return eventId; }
+    public void setEventId(Long eventId) { this.eventId = eventId; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
     public RegistrationStatus getStatus() { return status; }
     public void setStatus(RegistrationStatus status) { this.status = status; }
     public Instant getRegisteredAt() { return registeredAt; }

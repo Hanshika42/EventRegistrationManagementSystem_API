@@ -1,37 +1,28 @@
 package com.example.eventregisteration.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "events")
+@Document(collection = "events")
 public class Event {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String title;
-
-    @Column(length = 2000)
     private String description;
-
-    @Column(nullable = false)
     private String location;
-
-    @Column(nullable = false)
     private LocalDateTime eventDate;
-
-    @Column(nullable = false)
     private int maxCapacity;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "organizer_id", nullable = false)
-    private User organizer;
+    // Store the organizer reference, not an embedded User document.
+    private Long organizerId;
 
-    @Column(nullable = false, updatable = false)
+    // Maintained atomically during registration.
+    private long confirmedCount = 0;
+
     private Instant createdAt = Instant.now();
 
     public Long getId() { return id; }
@@ -46,7 +37,9 @@ public class Event {
     public void setEventDate(LocalDateTime eventDate) { this.eventDate = eventDate; }
     public int getMaxCapacity() { return maxCapacity; }
     public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
-    public User getOrganizer() { return organizer; }
-    public void setOrganizer(User organizer) { this.organizer = organizer; }
+    public Long getOrganizerId() { return organizerId; }
+    public void setOrganizerId(Long organizerId) { this.organizerId = organizerId; }
+    public long getConfirmedCount() { return confirmedCount; }
+    public void setConfirmedCount(long confirmedCount) { this.confirmedCount = confirmedCount; }
     public Instant getCreatedAt() { return createdAt; }
 }
