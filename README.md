@@ -1,13 +1,26 @@
-﻿# Event Registration Management System
+﻿# Event Registration Management System – Backend
 
-A Spring Boot REST API for managing events and user registrations with JWT authentication, role-based access control, and MongoDB Atlas.
+A RESTful backend application for an Event Registration Management System, developed using Spring Boot, Spring Security, MongoDB, and JWT authentication.
 
-## Technology Stack
+The backend provides APIs for authentication, event management, and event registrations, with role-based access control for USER and ORGANIZER accounts.
 
-- Java 17
-- Spring Boot 3.5.16
-- Spring Security and JWT
+## Live API
+
+https://eventregistrationmanagementsystem-api.onrender.com
+
+Health Check:
+
+https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
+
+## Tech Stack
+
+- Java
+- Spring Boot
+- Spring Web
 - Spring Data MongoDB
+- Spring Security
+- JWT Authentication
+- Jakarta Bean Validation
 - MongoDB Atlas
 - Maven
 - Docker
@@ -15,164 +28,86 @@ A Spring Boot REST API for managing events and user registrations with JWT authe
 
 ## Features
 
-- User signup and login with JWT authentication.
-- Role-based access for USER and ORGANIZER.
-- Event creation, updating, deletion, and viewing.
-- Event registration and registration status tracking.
-- Duplicate registration prevention.
-- Event capacity management.
-- Organizer ownership verification.
-- Password hashing using BCrypt.
-- MongoDB-backed persistence.
+### Authentication
+- User signup.
+- User and organizer login.
+- JWT-based authentication.
+- Password-based authentication.
+- Role-based authorization.
 
-## User Roles
+### Event Management
+- Retrieve available events.
+- View event details.
+- Create events.
+- Update event details.
+- Delete events.
+- Organizer ownership validation.
 
-| Role | Permissions |
-|---|---|
-| USER | Signup, login, view events, register for events, view own registrations. |
-| ORGANIZER | Create, update, delete own events, and view registrations. |
+### Registration Management
+- Register for events.
+- View personal registrations.
+- View all registrations (organizer).
+- View registrations for a particular event.
+- Event capacity validation.
 
-Public signup creates USER accounts only. Organizer accounts require trusted administrative provisioning.
+## API Documentation
 
-## API Endpoints
+Detailed API endpoint documentation, including HTTP methods, access permissions, and request examples, is available in [API_ENDPOINTS.md](API_ENDPOINTS.md).
 
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | `/api/auth/signup` | Public |
-| POST | `/api/auth/login` | Public |
-| GET | `/api/events` | Authenticated |
-| GET | `/api/events/{id}` | Authenticated |
-| POST | `/api/events` | ORGANIZER |
-| PUT | `/api/events/{id}` | ORGANIZER |
-| DELETE | `/api/events/{id}` | ORGANIZER |
-| POST | `/api/registrations` | USER |
-| GET | `/api/registrations/my` | USER |
-| GET | `/api/registrations/all` | ORGANIZER |
-| GET | `/api/registrations/event/{eventId}` | ORGANIZER |
-| GET | `/actuator/health` | Public |
-
-Protected endpoints require:
-
-`Authorization: Bearer <JWT_TOKEN>`
-
-Swagger UI (when deployed):
-
-`/swagger-ui/index.html`
-
-## Database
-
-The application uses MongoDB Atlas with three collections:
-
-- **users:** User account details, email, password hash, and role.
-- **events:** Event details, capacity, date, location, and organizer reference.
-- **registrations:** User and event references, status, and registration timestamp.
-
-Numeric IDs are generated using a sequence counter stored in MongoDB.
-
-## Local Setup
+## Installation and Setup
 
 ### Prerequisites
 
-- JDK 17
+- Java Development Kit
+- Maven
+- MongoDB Atlas account or accessible MongoDB instance
 - Git
-- MongoDB Atlas account
-- Maven (or the included Maven wrapper)
 
-### Environment Variables
+### Steps
 
-Configure the following variables in your environment:
+1. Clone the repository.
 
-```env
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database>?retryWrites=true&w=majority
-JWT_SECRET=replace_with_a_secure_secret_of_at_least_32_characters
-JWT_EXPIRATION_MS=86400000
-CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+2. Navigate to the backend project directory.
+
+3. Configure the required environment variables.
+
+Example configuration:
+
+```properties
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-Never commit actual credentials or secrets.
+Use the actual environment variable names expected by the application. Never commit real credentials or secrets.
 
-### Run on Windows
+4. Build the project:
 
-From the backend directory:
-
-```powershell
-.\mvnw.cmd clean test
-.\mvnw.cmd spring-boot:run
+```bash
+mvn clean install
 ```
 
-API base URL:
+5. Run the application:
+
+```bash
+mvn spring-boot:run
+```
+
+The backend runs on:
 
 `http://localhost:8080`
 
-Health check:
+## Deployment
 
-`http://localhost:8080/actuator/health`
+The backend is deployed on Render as a Docker Web Service.
 
-## Docker
+MongoDB Atlas is used for cloud database hosting.
 
-The repository root contains the Dockerfile. Build from the repository root:
+## Security
 
-```bash
-docker build -t event-registration-api .
-```
-
-Run locally:
-
-```bash
-docker run -p 8080:8080 \
-  -e MONGODB_URI="your_atlas_connection_string" \
-  -e JWT_SECRET="your_secure_secret" \
-  event-registration-api
-```
-
-## Render Deployment
-
-Create a new **Web Service** using the Git repository.
-
-- Runtime: Docker
-- Dockerfile Path: `./Dockerfile`
-- Docker Build Context Directory: `.`
-- Health Check Path: `/actuator/health`
-
-Configure these environment variables in Render:
-
-| Variable | Value |
-|---|---|
-| `MONGODB_URI` | MongoDB Atlas connection string |
-| `JWT_SECRET` | Strong secret, minimum 32 characters |
-| `JWT_EXPIRATION_MS` | `86400000` |
-| `CORS_ALLOWED_ORIGINS` | Deployed frontend origin(s) |
-
-Ensure your MongoDB Atlas network access allows connections from Render. For a quick initial deployment, Atlas can allow access from `0.0.0.0/0`; use appropriate network restrictions where practical.
-
-## Security Notes
-
-- Never commit MongoDB credentials or JWT secrets.
-- Use HTTPS for deployed services.
-- Configure CORS with the actual frontend origin.
-- Use a strong JWT signing secret.
-- Keep database credentials in Render environment variables.
-
-## Project Structure
-
-```text
-EventRegistrationManagementSystem_API/
-├── Dockerfile
-├── .dockerignore
-├── .gitignore
-├── README.md
-└── backend/
-    ├── pom.xml
-    └── src/
-        ├── main/
-        │   ├── java/
-        │   └── resources/
-        └── test/
-```
-
-## Deployment Information
-
-Backend deployment: Render  
-Database: MongoDB Atlas  
-Containerization: Docker  
-Java version: 17
+- JWT-based authentication.
+- Role-based endpoint authorization.
+- Password protection.
+- Organizer ownership validation.
+- CORS configuration.
+- Environment-based secret management.
