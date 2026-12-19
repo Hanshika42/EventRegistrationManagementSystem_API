@@ -1,279 +1,138 @@
-﻿# Event Registration Management System – Backend
+# Event Registration Management System – Backend
 
-A RESTful backend application for an Event Registration Management System, developed using Spring Boot, Spring Security, MongoDB, and JWT authentication.
+A RESTful backend for an Event Registration Management System, developed using Spring Boot, Spring Security, MongoDB, and JWT authentication.
 
-The application provides APIs for user authentication, event management, and event registrations, with role-based access control for USER and ORGANIZER accounts.
+## Live Deployment
 
----
+- **Frontend:** https://event-registration-management-syste-three.vercel.app
+- **Backend API:** https://eventregistrationmanagementsystem-api.onrender.com
+- **Health Check:** https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
+- **Swagger UI:** https://eventregistrationmanagementsystem-api.onrender.com/swagger-ui/index.html
 
-## 1. Live Application
+## Repositories Involved
 
-**Frontend:**
+- **Backend:** https://github.com/Hanshika42/EventRegistrationManagementSystem_API
+- **Frontend:** https://github.com/Hanshika42/EventRegistrationManagementSystem-Frontend
 
-https://event-registration-management-syste-three.vercel.app
+## Technology Stack
 
-**Backend API:**
+- Java 17
+- Spring Boot 3.5.16
+- Spring Web
+- Spring Security
+- Spring Data MongoDB
+- JWT Authentication
+- Jakarta Bean Validation
+- MongoDB Atlas
+- Maven
+- Docker
+- Render
 
-https://eventregistrationmanagementsystem-api.onrender.com
+## Features
 
-**Health Check:**
+- User signup and USER/ORGANIZER login.
+- JWT-based authentication and role-based authorization.
+- Event creation, retrieval, updating, and deletion.
+- Event registration and registration status management.
+- Organizer access to event registrations.
+- Prevention of duplicate registrations.
+- Event capacity validation and automatic registration closure when capacity is reached.
+- Persistent storage using MongoDB.
 
-https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
-
-**Swagger UI:**
-
-https://eventregistrationmanagementsystem-api.onrender.com/swagger-ui/index.html
-
-**OpenAPI Documentation:**
-
-https://eventregistrationmanagementsystem-api.onrender.com/v3/api-docs
-
----
-
-## 2. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Java 17 | Backend programming language and compilation target |
-| Spring Boot 3.5.16 | Backend application framework |
-| Spring Web | REST API development |
-| Spring Data MongoDB | Database operations |
-| Spring Security | Authentication and authorization |
-| JWT | Token-based authentication |
-| Jakarta Bean Validation | Request validation |
-| MongoDB Atlas | Cloud database |
-| Maven | Build and dependency management |
-| Docker | Application containerization |
-| Render | Backend deployment |
-| Vercel | Frontend deployment |
-
----
-
-## 3. Features
-
-### Authentication and Authorization
-
-- User signup.
-- User and organizer login.
-- JWT-based authentication.
-- Secure password handling.
-- Role-based authorization.
-- Protected REST API endpoints.
-
-### Event Management
-
-- Retrieve all events.
-- View individual event details.
-- Create events.
-- Update existing events.
-- Delete events when permitted.
-- Organizer ownership validation.
-- Event capacity management.
-
-### Registration Management
-
-- Register for events.
-- View personal registrations.
-- View all registrations as an organizer.
-- View registrations for a specific event.
-- Prevent duplicate registrations.
-- Validate event capacity.
-- Automatically prevent further registrations when capacity is reached.
-- Maintain registration counts in the database.
-
----
-
-## 4. User Roles and Permissions
-
-The application supports two roles.
+## User Roles
 
 | Feature | USER | ORGANIZER |
 |---|---|---|
-| Signup | Yes | No public organizer signup |
+| Signup | Yes | No public signup |
 | Login | Yes | Yes |
 | View events | Yes | Yes |
-| View event details | Yes | Yes |
-| Create events | No | Yes |
-| Update events | No | Yes |
-| Delete events | No | Yes |
+| Create and manage events | No | Yes |
 | Register for events | Yes | No |
 | View own registrations | Yes | No |
-| View all registrations | No | Yes |
-| View event registrations | No | Yes |
+| View registrations | No | Yes |
 
-Public signup creates USER accounts. Organizer accounts are provisioned separately.
+Organizer accounts are provisioned separately.
 
----
+## API Documentation
 
-## 5. API Documentation
+The backend provides 12 application endpoints covering authentication, event management, and registration management.
 
-The backend exposes 12 application endpoints for authentication, event management, and registration management.
+See [API_ENDPOINTS.md](API_ENDPOINTS.md) for endpoint details, access permissions, request examples, and response codes.
 
-Detailed API documentation, including HTTP methods, access permissions, request examples, and response status codes, is available in:
+Interactive documentation: [Swagger UI](https://eventregistrationmanagementsystem-api.onrender.com/swagger-ui/index.html).
 
-[API_ENDPOINTS.md](API_ENDPOINTS.md)
+## Database
 
-Interactive API documentation is available through Swagger:
-
-https://eventregistrationmanagementsystem-api.onrender.com/swagger-ui/index.html
-
----
-
-## 6. Database Design
-
-The application uses MongoDB with three main collections.
+The application uses three MongoDB collections:
 
 | Collection | Purpose |
 |---|---|
-| `users` | Stores USER and ORGANIZER account information. |
-| `events` | Stores event details, organizer references, capacity, and registration counts. |
-| `registrations` | Stores event registration details, user references, status, and timestamps. |
+| `users` | USER and ORGANIZER account information |
+| `events` | Event details, capacity, and confirmed registration count |
+| `registrations` | User registrations, status, and timestamps |
 
-The collections maintain logical relationships through document references.
+See [Collections.md](Collections.md) for the database structure, relationships, and workflow.
 
-Detailed database documentation, including collection descriptions, the ER diagram, relationships, and application workflows, is available in:
-
-[Collections.md](Collections.md)
-
----
-
-## 7. Installation and Local Setup
+## Local Setup
 
 ### Prerequisites
+- Java JDK 17 or later
+- Maven
+- MongoDB Atlas or an accessible MongoDB instance
+- Git
 
-- Java JDK 17 or later.
-- Apache Maven.
-- MongoDB Atlas account or an accessible MongoDB instance.
-- Git.
+### Run the application
 
-### Step 1: Clone the Repository
+1. Clone the repository:
 
 ```bash
 git clone https://github.com/Hanshika42/EventRegistrationManagementSystem_API.git
 ```
 
-### Step 2: Navigate to the Backend Directory
+2. Navigate to the backend directory:
 
 ```bash
 cd EventRegistrationManagementSystem_API/backend
 ```
 
-### Step 3: Configure Environment Variables
+3. Configure the required MongoDB, JWT, and CORS environment variables according to the application configuration. Do not commit credentials or secrets.
 
-Configure the environment variables required by the application.
-
-Example:
-
-```properties
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-CORS_ALLOWED_ORIGINS=http://localhost:5173,https://event-registration-management-syste-three.vercel.app
-```
-
-Replace the example values with your own configuration.
-
-The environment variable names must match those referenced in the application's configuration files.
-
-Do not commit actual database credentials, passwords, or JWT secrets to the repository.
-
-### Step 4: Build the Application
+4. Build the application:
 
 ```bash
 mvn clean install
 ```
 
-### Step 5: Run the Application
+5. Start the application:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The backend starts at:
+The backend runs at `http://localhost:8080`.
 
-```text
-http://localhost:8080
-```
+## Deployment
 
-### Step 6: Access API Documentation
+- **Backend:** Render (Docker Web Service)
+- **Frontend:** Vercel
+- **Database:** MongoDB Atlas
 
-Open the following URL in a browser:
+The backend uses environment-based configuration for database connectivity and sensitive settings.
 
-```text
-http://localhost:8080/swagger-ui/index.html
-```
+## Security and Error Handling
 
----
+The application implements JWT authentication, password hashing, role-based authorization, organizer ownership validation, request validation, and CORS configuration.
 
-## 8. Deployment
+Centralized exception handling returns appropriate HTTP responses, including:
 
-### Backend
-
-The Spring Boot backend is deployed on Render as a Docker Web Service.
-
-Production API:
-
-https://eventregistrationmanagementsystem-api.onrender.com
-
-### Frontend
-
-The frontend is deployed on Vercel.
-
-Production frontend:
-
-https://event-registration-management-syste-three.vercel.app
-
-### Database
-
-MongoDB Atlas is used for cloud database hosting.
-
-The backend connects to the configured MongoDB database using environment-based configuration.
-
----
-
-## 9. Security
-
-The application implements the following security measures:
-
-- JWT-based authentication.
-- Role-based endpoint authorization.
-- Secure password hashing.
-- Protected API endpoints.
-- Organizer ownership validation.
-- Request validation using Jakarta Bean Validation.
-- CORS configuration.
-- Environment-based management of sensitive configuration.
-- Prevention of unauthorized event and registration operations.
-
----
-
-## 10. Error Handling
-
-The backend provides appropriate HTTP responses for common API errors.
-
-| Status Code | Description |
+| Status | Description |
 |---|---|
 | 400 | Invalid request or validation failure |
-| 401 | Missing or invalid JWT or invalid credentials |
-| 403 | Insufficient role permissions |
-| 404 | Requested resource not found |
-| 409 | Duplicate registration, capacity reached, or event has existing registrations |
+| 401 | Invalid credentials or authentication |
+| 403 | Insufficient permissions |
+| 404 | Resource not found |
+| 409 | Duplicate registration, capacity reached, or event deletion conflict |
 
-Centralized exception handling is implemented to return structured error responses.
+## Project Objective
 
----
-
-## 11. Project Repository
-
-**GitHub Backend Repository:**
-
-https://github.com/Hanshika42/EventRegistrationManagementSystem_API
-
-The repository contains the Spring Boot backend source code, API documentation, database documentation, and deployment configuration.
-
----
-
-## 12. Project Objective
-
-The objective of this project is to develop a database-driven Event Registration Management System that supports secure user authentication, role-based event management, event registration, and capacity validation.
-
-The application demonstrates REST API development, Spring Boot, Spring Security, JWT authentication, MongoDB integration, backend validation, and deployment of a full-stack application.
+To develop a secure, database-driven event registration system demonstrating REST API development, authentication, authorization, event management, registration handling, and deployment.
