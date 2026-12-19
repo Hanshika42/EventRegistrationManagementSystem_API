@@ -7,7 +7,7 @@ The application uses three MongoDB collections.
 | Collection | Sample Data File | Purpose |
 |---|---|---|
 | `users` | [users.json](sample-data/users.json) | Stores account information for USER and ORGANIZER roles. |
-| `events` | [events.json](sample-data/events.json) | Stores event details, organizer references, event capacity, and registration counts. |
+| `events` | [events.json](sample-data/events.json) | Stores event details, organizer references, event capacity, and confirmed registration counts. |
 | `registrations` | [registrations.json](sample-data/registrations.json) | Stores user registrations for events, including registration status and timestamps. |
 
 ## 2. Purpose of Collections
@@ -15,7 +15,7 @@ The application uses three MongoDB collections.
 | Collection | Purpose |
 |---|---|
 | `users` | Stores account information for USER and ORGANIZER roles. |
-| `events` | Stores event details, organizer references, event capacity, and registration counts. |
+| `events` | Stores event details, organizer references, event capacity, and confirmed registration counts. |
 | `registrations` | Stores user registrations for events, including registration status and timestamps. |
 
 ## 3. ER Diagram
@@ -29,27 +29,30 @@ The following ER diagram represents the logical data structure and relationships
 ```mermaid
 erDiagram
     USERS {
-        number _id PK
+        Long _id PK
         string name
         string email
         string passwordHash
         string role
+        datetime createdAt
     }
 
     EVENTS {
-        number _id PK
+        Long _id PK
         string title
         string description
+        string location
         datetime eventDate
-        number maxCapacity
-        number registeredCount
-        number organizerId FK
+        int maxCapacity
+        Long organizerId FK
+        Long confirmedCount
+        datetime createdAt
     }
 
     REGISTRATIONS {
-        number _id PK
-        number userId FK
-        number eventId FK
+        Long _id PK
+        Long userId FK
+        Long eventId FK
         string status
         datetime registeredAt
     }
@@ -59,7 +62,7 @@ erDiagram
     EVENTS ||--o{ REGISTRATIONS : receives
 ```
 
-*Note: PK identifies each document. FK identifies a field that references another collection's PK. These are logical references; MongoDB does not automatically enforce relational foreign-key constraints. Confirm the field types against the actual Java model classes before treating this diagram as a schema specification.*
+*Note: PK identifies each document. FK identifies a field that references another collection's PK. These are logical references; MongoDB does not automatically enforce relational foreign-key constraints. The Java models use `Long` identifiers.*
 
 ## 4. Collection Relationships
 
@@ -97,7 +100,6 @@ erDiagram
 3. Create new events.
 4. View, update, and delete events.
 5. View registrations associated with their events.
-6. Review the registrations for their events.
 
 ### SYSTEM Workflow
 
@@ -113,8 +115,11 @@ erDiagram
 
 - MongoDB stores records as documents grouped into collections.
 - Each collection has its own `_id` as its primary identifier.
+- Java model identifiers use the `Long` data type.
 - `organizerId`, `userId`, and `eventId` are references to documents in related collections.
 - The application manages these references through backend logic.
+- The `confirmedCount` field in the `events` collection tracks confirmed registrations.
+- The API response uses `registeredCount` as a response field; it is not the persisted Event entity field.
 - Registration capacity is validated before a registration is accepted.
 - Role-based access control distinguishes USER and ORGANIZER operations.
 
