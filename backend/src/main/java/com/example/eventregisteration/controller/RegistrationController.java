@@ -1,3 +1,4 @@
+
 package com.example.eventregisteration.controller;
 
 import com.example.eventregisteration.dto.RegisterRequest;
@@ -9,10 +10,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/registrations")
+@SecurityRequirement(name = "bearerAuth")
 public class RegistrationController {
 
     private final RegistrationService registrationService;
@@ -21,6 +27,14 @@ public class RegistrationController {
         this.registrationService = registrationService;
     }
 
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Registration created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid registration request"),
+        @ApiResponse(responseCode = "401", description = "Authentication required"),
+        @ApiResponse(responseCode = "403", description = "User access required"),
+        @ApiResponse(responseCode = "404", description = "Event not found"),
+        @ApiResponse(responseCode = "409", description = "Duplicate registration or event capacity full")
+    })
     @PostMapping
     public ResponseEntity<RegistrationResponse> register(
             @Valid @RequestBody RegisterRequest request,
