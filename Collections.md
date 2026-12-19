@@ -42,7 +42,7 @@ erDiagram
         string description
         datetime eventDate
         number maxCapacity
-        number confirmedCount
+        number registeredCount
         number organizerId FK
     }
 
@@ -97,7 +97,7 @@ erDiagram
 3. Create new events.
 4. View, update, and delete events.
 5. View registrations associated with their events.
-6. Manage event registrations.
+6. Review the registrations for their events.
 
 ### SYSTEM Workflow
 

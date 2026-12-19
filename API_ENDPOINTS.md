@@ -1,18 +1,24 @@
 # Event Registration Management System – API Documentation
 
-**Base URL (Production):**
+## Base URLs
 
-`https://eventregistrationmanagementsystem-api.onrender.com`
+**Production:**
+```text
+https://eventregistrationmanagementsystem-api.onrender.com
+```
 
-**Base URL (Local):**
+**Local:**
+```text
+http://localhost:8080
+```
 
-`http://localhost:8080`
+All protected endpoints require JWT authentication.
 
-All protected endpoints require a JWT access token.
+Include the JWT access token in the request header:
 
-Include the token in the request header:
-
-`Authorization: Bearer <JWT_TOKEN>`
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
 
 ---
 
@@ -22,6 +28,8 @@ Include the token in the request header:
 |---|---|---|---|
 | GET | `/` | Public | Check whether the API is running |
 
+---
+
 ## 2. Authentication APIs
 
 | Method | Endpoint | Access | Description |
@@ -30,6 +38,8 @@ Include the token in the request header:
 | POST | `/api/auth/login` | Public | Authenticate and obtain a JWT |
 
 ### Signup
+
+**Endpoint:** `POST /api/auth/signup`
 
 **Request Body:**
 
@@ -41,7 +51,18 @@ Include the token in the request header:
 }
 ```
 
+**Successful Response:** `201 Created`
+
+A successful signup creates a USER account.
+
+**Possible Error Responses:**
+
+- `400 Bad Request` – Invalid signup details.
+- `409 Conflict` – Email already registered.
+
 ### Login
+
+**Endpoint:** `POST /api/auth/login`
 
 **Request Body:**
 
@@ -52,25 +73,87 @@ Include the token in the request header:
 }
 ```
 
+**Successful Response:** `200 OK`
+
+Returns authentication details, including the JWT access token and user role.
+
+**Possible Error Responses:**
+
+- `400 Bad Request` – Invalid request.
+- `401 Unauthorized` – Invalid credentials.
+
 ---
 
 ## 3. Event APIs
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| GET | `/api/events` | Authenticated | Retrieve available events |
+| GET | `/api/events` | Authenticated | Retrieve all events |
 | GET | `/api/events/{id}` | Authenticated | Retrieve event details |
 | POST | `/api/events` | ORGANIZER | Create an event |
-| PUT | `/api/events/{id}` | ORGANIZER | Update an event |
+| PUT | `/api/events/{id}` | ORGANIZER | Update an existing event |
 | DELETE | `/api/events/{id}` | ORGANIZER | Delete an event |
 
 ### Create Event
 
-**Request Body:** Refer to the event DTO in the backend source code for the exact required fields.
+**Endpoint:** `POST /api/events`
+
+**Access:** ORGANIZER only
+
+**Request Body:**
+
+```json
+{
+  "title": "Tech Conference",
+  "description": "Annual technology conference",
+  "location": "Chennai",
+  "eventDate": "2027-01-15T10:00:00",
+  "maxCapacity": 100
+}
+```
+
+**Successful Response:** `201 Created`
+
+The event is stored in the MongoDB database.
 
 ### Update Event
 
-**Request Body:** Uses the event update request structure defined by the backend.
+**Endpoint:** `PUT /api/events/{id}`
+
+**Access:** ORGANIZER only
+
+Uses the same event request structure as the create-event endpoint.
+
+**Example Request Body:**
+
+```json
+{
+  "title": "Updated Tech Conference",
+  "description": "Updated conference details",
+  "location": "Chennai",
+  "eventDate": "2027-01-20T10:00:00",
+  "maxCapacity": 120
+}
+```
+
+**Successful Response:** `200 OK`
+
+### Delete Event
+
+**Endpoint:** `DELETE /api/events/{id}`
+
+**Access:** ORGANIZER only
+
+**Successful Response:** `204 No Content`
+
+An event cannot be deleted if registrations already exist.
+
+**Possible Error Responses:**
+
+- `401 Unauthorized` – Missing or invalid JWT.
+- `403 Forbidden` – User does not have ORGANIZER permissions.
+- `404 Not Found` – Event does not exist.
+- `409 Conflict` – Event has existing registrations and cannot be deleted.
 
 ---
 
@@ -79,13 +162,69 @@ Include the token in the request header:
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | POST | `/api/registrations` | USER | Register for an event |
-| GET | `/api/registrations/my` | USER | Retrieve the current user's registrations |
+| GET | `/api/registrations/my` | USER | Retrieve the logged-in user's registrations |
 | GET | `/api/registrations/all` | ORGANIZER | Retrieve all registrations |
 | GET | `/api/registrations/event/{eventId}` | ORGANIZER | Retrieve registrations for a specific event |
 
 ### Register for an Event
 
-**Request Body:** Refer to the registration request DTO in the backend source code for the exact required fields.
+**Endpoint:** `POST /api/registrations`
+
+**Access:** USER only
+
+**Request Body:**
+
+```json
+{
+  "eventId": 7
+}
+```
+
+**Successful Response:** `201 Created`
+
+The registration is stored in MongoDB, and the event's registered count is updated.
+
+**Possible Error Responses:**
+
+- `400 Bad Request` – Invalid registration details.
+- `401 Unauthorized` – Missing or invalid JWT.
+- `403 Forbidden` – User does not have USER permissions.
+- `404 Not Found` – Event does not exist.
+- `409 Conflict` – Duplicate registration or event capacity reached.
+
+### View My Registrations
+
+**Endpoint:** `GET /api/registrations/my`
+
+**Access:** USER only
+
+Returns registrations belonging to the currently authenticated user.
+
+**Successful Response:** `200 OK`
+
+### View All Registrations
+
+**Endpoint:** `GET /api/registrations/all`
+
+**Access:** ORGANIZER only
+
+Returns all registrations.
+
+**Successful Response:** `200 OK`
+
+### View Registrations for an Event
+
+**Endpoint:** `GET /api/registrations/event/{eventId}`
+
+**Access:** ORGANIZER only
+
+Returns registrations associated with the specified event.
+
+**Successful Response:** `200 OK`
+
+**Possible Error Response:**
+
+- `404 Not Found` – Event does not exist.
 
 ---
 
@@ -93,11 +232,13 @@ Include the token in the request header:
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| GET | `/actuator/health` | Public | Check application health (not listed in Swagger) |
+| GET | `/actuator/health` | Public | Check application health |
 
 **Production URL:**
 
-`https://eventregistrationmanagementsystem-api.onrender.com/actuator/health`
+https://eventregistrationmanagementsystem-api.onrender.com/actuator/health
+
+This endpoint is provided through Spring Boot Actuator and is separate from the 12 application endpoints documented in Swagger.
 
 ---
 
@@ -105,16 +246,33 @@ Include the token in the request header:
 
 | Feature | USER | ORGANIZER |
 |---|---|---|
-| Signup | Yes | No public organizer signup |
+| Public signup | Yes | No public organizer signup |
 | Login | Yes | Yes |
 | View events | Yes | Yes |
+| View event details | Yes | Yes |
 | Create events | No | Yes |
 | Update events | No | Yes |
 | Delete events | No | Yes |
 | Register for events | Yes | No |
 | View own registrations | Yes | No |
 | View all registrations | No | Yes |
-| View event registrations | No | Yes |
+| View registrations for an event | No | Yes |
+
+---
+
+## 7. HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 OK | Request completed successfully |
+| 201 Created | Resource created successfully |
+| 204 No Content | Resource deleted successfully |
+| 400 Bad Request | Invalid request or validation failure |
+| 401 Unauthorized | Missing or invalid JWT or invalid credentials |
+| 403 Forbidden | Insufficient role permissions |
+| 404 Not Found | Requested resource does not exist |
+| 409 Conflict | Duplicate registration, event capacity reached, or event has existing registrations |
+| 500 Internal Server Error | Unexpected server-side error |
 
 ---
 
@@ -123,5 +281,12 @@ Include the token in the request header:
 - Public signup assigns the USER role.
 - Organizer accounts are provisioned separately.
 - Protected endpoints require JWT authentication.
-- Request validation and authorization are enforced by the backend.
-- Actual request and response structures are defined by the corresponding DTOs in the source code.
+- Role-based authorization is enforced by Spring Security.
+- Request validation is handled by Jakarta Bean Validation.
+- Event capacity is checked before accepting registrations.
+- Registration and event information is stored in MongoDB.
+- Actual request and response structures are defined by the corresponding backend DTOs.
+
+For interactive API testing, refer to the Swagger UI:
+
+https://eventregistrationmanagementsystem-api.onrender.com/swagger-ui/index.html
