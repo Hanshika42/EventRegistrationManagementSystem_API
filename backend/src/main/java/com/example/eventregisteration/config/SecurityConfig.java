@@ -3,6 +3,9 @@ package com.example.eventregisteration.config;
 
 import com.example.eventregisteration.security.JwtAuthenticationFilter;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -55,7 +58,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // Public endpoints
-                .requestMatchers("/", "/api/auth/**").permitAll()
+                .requestMatchers("/", "/error", "/api/auth/**").permitAll()
 
                 // Swagger endpoints
                 .requestMatchers(
@@ -106,6 +109,12 @@ public class SecurityConfig {
 
                 // Remaining endpoints require authentication
                 .anyRequest().authenticated()
+            )
+
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                )
             )
 
             .addFilterBefore(

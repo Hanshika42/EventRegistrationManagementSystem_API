@@ -16,7 +16,13 @@ Include the token in the request header:
 
 ---
 
-## 1. Authentication APIs
+## 1. General API
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/` | Public | Check whether the API is running |
+
+## 2. Authentication APIs
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -48,7 +54,7 @@ Include the token in the request header:
 
 ---
 
-## 2. Event APIs
+## 3. Event APIs
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -68,7 +74,7 @@ Include the token in the request header:
 
 ---
 
-## 3. Registration APIs
+## 4. Registration APIs
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -83,11 +89,11 @@ Include the token in the request header:
 
 ---
 
-## 4. Health Check
+## 5. Health Check
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| GET | `/actuator/health` | Public | Check application health |
+| GET | `/actuator/health` | Public | Check application health (not listed in Swagger) |
 
 **Production URL:**
 
@@ -95,7 +101,7 @@ Include the token in the request header:
 
 ---
 
-## 5. Authorization Summary
+## 6. Authorization Summary
 
 | Feature | USER | ORGANIZER |
 |---|---|---|

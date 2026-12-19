@@ -8,6 +8,7 @@ import com.example.eventregisteration.repository.UserRepository;
 import com.example.eventregisteration.security.JwtService;
 import com.example.eventregisteration.service.AuthService;
 import com.example.eventregisteration.service.SequenceGeneratorService;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
